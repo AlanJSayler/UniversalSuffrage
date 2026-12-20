@@ -1,9 +1,4 @@
-# Data sources and release terms — v0.3
 
-The empirical scatterplot was independently rebuilt using the three
-sources below. No former restricted voting-age extract, cached response,
-age override, derived data, or figure is used by this version. The two
-voting-model simulations use hypothetical assumptions, not external datasets.
 
 ## External source attribution
 
@@ -86,26 +81,3 @@ https://doi.org/10.5281/zenodo.18884612
   not reproductions of the correcting documents. An archive profile's
   "updated" date is not necessarily the date a particular suffrage fact was
   verified.
-
-## File-level treatment (for publication)
-
-| Material | Terms |
-| --- | --- |
-| data/vdem_electoral_democracy_2023_raw.csv | V-Dem CC BY-SA 4.0 |
-| data/un_age_population_2023_raw.csv | UN CC BY 3.0 IGO |
-| data/factbook_suffrage_2023_raw.csv | public domain; archive CC0 1.0 |
-| data/democracy_age_exclusion_2023.csv, data/scatter_summary.json, data/omitted_countries.csv, figures/democracy_age_exclusion.png | CC BY-SA 4.0, retain all upstream attribution |
-| data/factbook_country_aliases.csv, data/factbook_age_review.csv, data/source_manifest.json | project-authored factual processing records; source text retains its original status; release under CC BY-SA 4.0 as part of the research data |
-| scripts/*.py, scripts/*.js | original project code, MIT (see LICENSE_CODE.txt) |
-| figures/epistemic_democracy.png, figures/random_voting.png and simulation CSVs | original hypothetical simulations, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (proposed release terms) |
-| manuscript_original.md, manuscript_v02.md and exported article HTML | author's essay; no blanket Creative Commons grant on essay text; individual reused data/chart components retain their stated licenses |
-
-The package is private review material until the author chooses to publish
-it. The license notices above distinguish third-party obligations from the
-proposed release terms for original work; not a legal opinion. No public
-repository or Substack posting has been made.
-
-For a public copy, keep this document and source manifest alongside the chart
-and data. Include the source attribution and CC BY-SA link in the article
-caption/footnote. Do not apply a blanket MIT license to the entire repository:
-that license is for original code only, not the third-party datasets or essay.
