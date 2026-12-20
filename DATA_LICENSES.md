@@ -1,4 +1,14 @@
+## Scope of licenses
 
+- The original Python scripts are MIT-licensed; see [LICENSE_CODE.txt](LICENSE_CODE.txt).
+- The committed Factbook review and country-alias tables contain public-domain
+  source information from the CIA/CC0 archive, factual mappings, and original
+  research decisions and source references. They do not contain V-Dem or UN
+  dataset extracts. The source manifest records download provenance.
+- The generated V-Dem-derived combined dataset and empirical scatterplot are
+  distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  The underlying datasets and extracts retain their respective source licenses.
+  The MIT code license does not apply to those datasets or derived outputs.
 
 ## External source attribution
 

@@ -5,43 +5,59 @@ rights. This release uses the archived CIA World Factbook for voting ages.
 
 ## Contents
 
-- scripts/01_collect_data.py: fetch originals, extract 2023 fields, record hashes.
+- scripts/01_collect_data.py: fetch or reuse upstream archives, verify their
+  hashes against the reference manifest, and extract the 2023 fields.
 - scripts/02_scatterplot.py: match countries, parse ages, compute percentages
   and regenerate the empirical scatterplot.
 - scripts/03_epistemic_democracy.py, scripts/04_random_voting.py: two original
   configurable hypothetical models.
-- data/: source extracts, review decisions, country aliases, joined data,
-  exclusions, source manifest, model outputs.
-- figures/: three PNGs (200 dpi) for direct Substack upload.
-- DATA_LICENSES.md and LICENSE_CODE.txt: source attribution and per-file terms.
-- GITHUB_RELEASE.md: recommended staging/publishing workflow.
+- data/: curated voting-age review decisions, country aliases and the reference
+  source manifest. Source extracts, joined data, exclusions and model outputs
+  are generated here by the scripts.
+- figures/ (generated): three PNG charts (200 dpi).
+- requirements.txt: Python dependencies.
+- DATA_LICENSES.md and LICENSE_CODE.txt: source attribution and licensing terms.
 
 ## Reproduce the charts
 
-On Windows, extract the folder, open PowerShell inside it, and run:
+The analysis was tested with Python 3.12. After cloning or downloading the
+repository, open a terminal in its root directory.
+
+On Windows (PowerShell):
 
 ```powershell
-py -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python scripts/01_collect_data.py
 .venv\Scripts\python scripts/02_scatterplot.py
 .venv\Scripts\python scripts/03_epistemic_democracy.py
 .venv\Scripts\python scripts/04_random_voting.py
 ```
 
-On macOS/Linux, use python3 -m venv .venv and .venv/bin/python.
-The three analysis scripts use the bundled snapshots and do not need
-internet after dependencies are installed. To recreate source extracts:
+On macOS/Linux:
 
-```powershell
-.venv\Scripts\python scripts/01_collect_data.py
-.venv\Scripts\python scripts/02_scatterplot.py
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/01_collect_data.py
+.venv/bin/python scripts/02_scatterplot.py
+.venv/bin/python scripts/03_epistemic_democracy.py
+.venv/bin/python scripts/04_random_voting.py
 ```
 
-Downloads are about 85 MB in total. The original upstream archives are not
-bundled; they are cached locally in cache/. Use --refresh to redownload.
-data/source_manifest.json records URLs, file hashes, sizes and Factbook
-archive version. A changed Factbook archive commit or changed reviewed
-suffrage text fails closed rather than recycling an old interpretation.
+Script 01 downloads about 85 MB of upstream archives into cache/, verifies
+all three archives against the committed data/source_manifest.json, and
+generates the source extracts in data/. The reference manifest records
+the original source URLs, file sizes, SHA-256 hashes and Factbook snapshot;
+it is never overwritten during collection. A successful run writes its
+own provenance record to cache/source_manifest_run.json. Valid cached
+downloads are reused; --refresh re-downloads and verifies the archives.
+A hash or size mismatch stops collection before any new source extracts
+are written. A changed Factbook archive commit or changed reviewed
+suffrage text also fails closed rather than recycling an old interpretation.
+
+After script 01 completes, scripts 02–04 can run without internet access.
+They generate the analysis CSVs, summary JSON and three plots locally.
 
 ## Scatterplot methodology
 
@@ -105,5 +121,3 @@ correct choice and conditional independence; added less-competent voters can
 reduce accuracy. Model 2 holds the adult vote fixed and models independent
 random child ballots. It is not an unconditional estimate of real election
 reversals; a reversal is not necessarily harmful. Ties are settled randomly.
-
-
