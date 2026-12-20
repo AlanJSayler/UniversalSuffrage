@@ -1,0 +1,30 @@
+{
+  "year": 2023,
+  "factbook_snapshot": "2023-12-30",
+  "extracted_utc": "2026-12-20T20:43:27.866387+00:00",
+  "sources": {
+    "un_wpp": {
+      "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationBySingleAgeSex_Medium_1950-2023.csv.gz",
+      "cache_file": "un_population_1950_2023.csv.gz",
+      "bytes": 62082217,
+      "sha256": "f84c75789ccbd385122ad19bac70026d6306878442afbaa24e8e50a23b4bee2f"
+    },
+    "vdem_v16": {
+      "url": "https://www.v-dem.net/media/datasets/V-Dem-CY-Core-v16_csv.zip",
+      "cache_file": "V-Dem-CY-Core-v16_csv.zip",
+      "bytes": 16365124,
+      "sha256": "9055455c4adacd1ad9e78f1a7f3ac0768bdf26992e7651c0602a43ca7bdd4506"
+    },
+    "cia_world_factbook": {
+      "url": "https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases/download/raw-sources-v1/factbook-json-2023.zip",
+      "cache_file": "factbook-json-2023.zip",
+      "bytes": 6369143,
+      "sha256": "c86dbcf763f1ac45f36d22d3e0594a441c312cac38a27ac63467e19204fc49ed",
+      "upstream_commit": "e87ac6fc2f04fddeb061dd905ea40e47adb54824",
+      "archive_snapshot": "2023-12-30",
+      "archive_license": "CC0 1.0; original CIA suffrage information public domain",
+      "profiles": 260,
+      "nonempty_suffrage_fields": 234
+    }
+  }
+}
