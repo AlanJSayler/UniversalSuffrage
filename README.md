@@ -1,9 +1,7 @@
 # Children and voting — research package v0.3
 
 Reproducible research accompanying an essay on independent, ageless voting
-rights. This release uses the archived CIA World Factbook for voting ages;
-the previous voting-age source has been removed. The manuscript remains a
-working draft.
+rights. This release uses the archived CIA World Factbook for voting ages.
 
 ## Contents
 
@@ -17,9 +15,6 @@ working draft.
 - figures/: three PNGs (200 dpi) for direct Substack upload.
 - DATA_LICENSES.md and LICENSE_CODE.txt: source attribution and per-file terms.
 - GITHUB_RELEASE.md: recommended staging/publishing workflow.
-- Private author bundle: manuscript_original.md, manuscript_v02.md (latest),
-  manuscript_v02_substack.html (paste-ready preview), SUBSTACK_EXPORT.md.
-  The .gitignore excludes unpublished manuscripts and HTML from Git by default.
 
 ## Reproduce the charts
 
@@ -111,29 +106,4 @@ reduce accuracy. Model 2 holds the adult vote fixed and models independent
 random child ballots. It is not an unconditional estimate of real election
 reversals; a reversal is not necessarily harmful. Ties are settled randomly.
 
-## Manuscript round trip (private author bundle)
 
-Open manuscript_v02_substack.html locally and click Copy formatted article.
-Paste into a new Substack test draft and upload the three PNGs in place of the
-markers. Retain their captions and alt text. See SUBSTACK_EXPORT.md for
-regeneration and clipboard limitations. The references are ordinary numbered
-endnotes, not native Substack footnotes. Add your public GitHub repository URL
-to the essay's data footnote after reviewing and sharing the research. No URL
-has been invented. Keep Markdown as master.
-
-This revision only changes the plot, source citation, licensing notices,
-sample size, measure description and interpretation of the correlation.
-The two simulations and other substantive sections are unchanged. The draft
-has unfinished objection sections and Nwanevu book attributions to verify.
-
-## Tests
-
-```powershell
-.venv\Scripts\python -m unittest discover -s scripts -p "test_*.py" -v
-node scripts/test_clipboard_logic.js manuscript_v02_substack.html
-```
-
-Pandoc 3.x is required for regenerating the Substack HTML; Node is optional
-for the clipboard logic test. The HTML is already generated and self-contained.
-The earlier paste test confirmed links; this revision has not been pasted into
-Substack during this pass.
