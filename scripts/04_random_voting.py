@@ -72,7 +72,7 @@ def main():
     ax.grid(axis='y',alpha=.18)
     ax.legend(frameon=False,title='Child turnout (assumed)',fontsize=9)
     fig.subplots_adjust(left=.11, right=.98, bottom=.19, top=.91)
-    fig.text(.11,.025,f'{n:,} adult votes; {args.adult_turnout:.0%} adult turnout; {args.child_population_share:.0%} of citizens children. Independent 50/50 ballots; fair ties.',fontsize=8,color='#444444')
+    fig.text(.11,.025,f'{n:,} adult votes; {args.adult_turnout:.0%} adult turnout; {args.child_population_share:.0%} of citizens children. Independent 50/50 ballots.',fontsize=8,color='#444444')
     fig.savefig(figures/'random_voting.png',dpi=200)
     plt.close(fig)
     checks=[]

@@ -98,11 +98,5 @@ They generate the analysis CSVs, summary JSON and three plots locally.
 - V-Dem v2x_polyarchy (0–1) is distinct from v2x_suffr; the latter explicitly
   ignores age restrictions (Codebook v16 §2.2.5, p. 50). 169 of 172 matched
   observations have v2x_suffr equal to 1.
-- 172 included, 7 omitted. Pearson r = −0.5165 and Spearman rho = −0.5152.
-  Each country or territory is equally weighted. Excluding three numeric
-  corrections: r = −0.5126 (169 points); removing explicitly flagged nominal
-  and early-age exception cases: r = −0.4521 (153 points). Using under-18 share
-  for the same 172 observations regardless of voting age: r = −0.5080. The
-  association is largely related to population age structure rather than
-  variation in voting thresholds. None of this establishes causality.
+- 172 included, 7 omitted.
 - The plot and adapted dataset carry CC BY-SA 4.0; see DATA_LICENSES.md.

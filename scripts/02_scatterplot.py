@@ -13,9 +13,7 @@ review table. Unknown non-simple age descriptions fail closed.
 from pathlib import Path
 import json
 import re
-import numpy as np
 import pandas as pd
-from scipy.stats import pearsonr, spearmanr
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -32,10 +30,6 @@ def parse_standard_age(text):
 
 def read_csv(name):
     return pd.read_csv(DATA / name, keep_default_na=False)
-
-def correlations(df):
-    return dict(n=len(df), pearson_r=float(pearsonr(df.residents_below_age_pct, df.electoral_democracy_index).statistic),
-                spearman_rho=float(spearmanr(df.residents_below_age_pct, df.electoral_democracy_index).statistic))
 
 def build_dataset():
     u = read_csv('un_age_population_2023_raw.csv')
@@ -107,19 +101,13 @@ def main():
     df.to_csv(DATA/'democracy_age_exclusion_2023.csv',index=False)
     omitted.to_csv(DATA/'omitted_countries.csv',index=False)
     x, y = df.residents_below_age_pct, df.electoral_democracy_index
-    result = dict(year=2023, **correlations(df), omitted_n=len(omitted),
+    result = dict(year=2023, n=len(df), omitted_n=len(omitted),
                   suffrage_max_n=int(pd.to_numeric(df.vdem_suffrage_indicator,errors='coerce').eq(1).sum()),
-                  age_threshold_counts={str(int(age)):int(n) for age,n in df.ordinary_voting_age.value_counts().sort_index().items()},
-                  without_numeric_corrections=correlations(df[~df.age_review_status.str.startswith('corrected')]),
-                  without_nominal_or_early_exception_cases=correlations(df[~df.age_review_status.isin(['nominal','corrected_nominal','early_exception'])]),
-                  all_under18_same_sample_pearson_r=float(pearsonr(df.residents_under18_pct,y).statistic))
+                  age_threshold_counts={str(int(age)):int(n) for age,n in df.ordinary_voting_age.value_counts().sort_index().items()})
     (DATA/'scatter_summary.json').write_text(json.dumps(result,indent=2)+'\n')
     FIG.mkdir(exist_ok=True)
     fig,ax=plt.subplots(figsize=(9.4,6))
     ax.scatter(x,y,s=36,alpha=.64,color='#327b83',edgecolor='white',linewidth=.5)
-    line=np.polyfit(x,y,1)
-    domain=np.array([x.min(),x.max()])
-    ax.plot(domain,np.polyval(line,domain),color='#7c374f',lw=1.6,ls='--',label=f'Linear fit (r = {result["pearson_r"]:.2f})')
     highlights={'FIN':('Finland',(0,25)),'MDG':('Madagascar',(7,-13)),
                 'USA':('United States',(18,13)),'AUT':('Austria',(-52,13)),
                 'NER':('Niger',(6,-15)), 'VUT':('Vanuatu',(9,12))}
@@ -135,12 +123,10 @@ def main():
            ylabel='V-Dem Electoral Democracy Index (0–1)')
     ax.set(xlim=(0,max(60,x.max()+3)),ylim=(0,1))
     ax.grid(alpha=.17)
-    ax.legend(frameon=False,loc='lower left')
-    fig.subplots_adjust(left=.11, right=.98, bottom=.21, top=.91)
-    fig.text(.11,.027,
-        f'{len(df)} country/territory observations, equally weighted. CIA World Factbook (2023); UN WPP 2024; V-Dem v16.\n'
-        'Nominal threshold proxy for residents; not citizen or actual eligibility. Descriptive, not causal.\n'
-        'Adapted data and chart: CC BY-SA 4.0; source-specific licenses and changes in DATA_LICENSES.md.',
+    fig.subplots_adjust(left=.11, right=.98, bottom=.17, top=.91)
+    fig.text(.11,.035,
+        f'{len(df)} countries and territories. Sources: V-Dem v16; UN WPP 2024; CIA World Factbook (2023).\n'
+        'Adapted chart: CC BY-SA 4.0 · github.com/AlanJSayler/UniversalSuffrage',
         fontsize=8,color='#444444')
     fig.savefig(FIG/'democracy_age_exclusion.png',dpi=200)
     plt.close(fig)

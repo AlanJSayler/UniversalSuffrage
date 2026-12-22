@@ -27,7 +27,8 @@ and a small question-level shock so sampling noise and shared bias are
 both relevant. Two sensitivity cases test no shared shocks and the earlier
 study's parameters, with average competence equalized. A third study holds
 electorate size and shared-bias parameters fixed but reduces children's
-average competence, and includes a half-adult-edge sensitivity case.
+average competence, and includes a half-adult-edge sensitivity case. Both lower-competence
+cases are plotted with a common horizontal axis.
 """
 from copy import deepcopy
 from pathlib import Path
@@ -155,16 +156,10 @@ def plot_results(args, p_adults, p_children, df, comparisons):
     right.legend(loc="lower left", fontsize=8.5, frameon=False)
     for ax in (left, right):
         ax.spines[["top","right"]].set_visible(False)
-    fig.subplots_adjust(left=.08, right=.98, bottom=.23, top=.81, wspace=.32)
-    fig.text(.08,.088,
-             f"Adults average {args.adult_competence:.1%} accuracy; shared question shocks have SD {args.bias_sd*100:.1f} percentage points. "
-             f"{args.replications:,} batches of {args.questions} questions.",
-             fontsize=8.8, color="#444444")
-    fig.text(.08,.052,
-             "Votes share a group-level accuracy probability for each question; the independent-bias case draws those probabilities separately.",
-             fontsize=8.8, color="#444444")
-    fig.text(.08,.016,
-             "Hypothetical binary decisions with a correct answer; not measured voting competence or a prediction of real elections.",
+    fig.subplots_adjust(left=.08, right=.98, bottom=.19, top=.81, wspace=.32)
+    fig.text(.08,.065,
+             f"Adult accuracy: {args.adult_competence:.1%}; question bias SD: {args.bias_sd*100:.1f} pp; "
+             f"{args.replications*args.questions:,} simulated decisions.",
              fontsize=8.8, color="#444444")
     fig.savefig(ROOT / "figures" / "epistemic_diversity.png", dpi=200)
     plt.close(fig)
@@ -310,16 +305,14 @@ def plot_size_diversity(df, args):
     ax.grid(axis="y",alpha=.19)
     ax.spines[["top","right"]].set_visible(False)
     ax.legend(loc="upper left",frameon=False,fontsize=9)
-    fig.subplots_adjust(left=.12,right=.96,bottom=.24,top=.82)
-    fig.text(.12,.135,
-             f"Mixed at {n1:,}: {int(fixed.adult_voters):,} adults + {int(fixed.child_voters):,} children. "
-             f"Both at {n2:,}: {int(expanded.adult_voters):,} adults + {int(expanded.child_voters):,} children.",
+    fig.subplots_adjust(left=.12,right=.96,bottom=.19,top=.82)
+    fig.text(.12,.08,
+             f"Mixed electorates: {int(fixed.adult_voters):,} adults + {int(fixed.child_voters):,} children; "
+             f"{int(expanded.adult_voters):,} adults + {int(expanded.child_voters):,} children.",
              fontsize=8.8,color="#444444")
-    fig.text(.12,.091,
-             f"Mean accuracy: {args.size_study_mean:.1%}; question-specific bias SD: {args.size_study_bias_sd*100:.1f} percentage points. "
-             f"{args.size_study_replications:,} batches of {args.questions} questions.",
-             fontsize=8.8,color="#444444")
-    fig.text(.12,.047,"Error bars: Monte Carlo 95% intervals. Hypothetical model, not an estimate of real voters’ abilities.",
+    fig.text(.12,.04,
+             f"Individual accuracy: {args.size_study_mean:.1%}; question bias SD: {args.size_study_bias_sd*100:.1f} pp; "
+             f"{args.size_study_replications*args.questions:,} simulated decisions. 95% Monte Carlo intervals.",
              fontsize=8.8,color="#444444")
     fig.savefig(ROOT/"figures"/"epistemic_size_diversity.png",dpi=200)
     plt.close(fig)
@@ -363,7 +356,7 @@ def run_size_study(args):
          "probability_correct","change_percentage_points"]].to_string(index=False))
 
 
-def plot_lower_competence(df, args):
+def plot_lower_competence(df, args, filename, title, xlim):
     """Four scenarios against the same all-adult benchmark."""
     lookup=df.set_index("scenario")
     labels=["baseline","size_only","diversity_only","size_and_diversity"]
@@ -375,25 +368,30 @@ def plot_lower_competence(df, args):
     descriptions=[f"{int(row.adult_voters):,} adults" +
                   (f" + {int(row.child_voters):,} children" if row.child_voters else "")
                   for row in sub.itertuples()]
-    colors=["#687680","#566b83","#137f75","#0b5e58"]
+    base=values[0]
+    colors=["#687680"] + [
+        "#a45142" if value < base else "#137f75" for value in values[1:]
+    ]
     fig, ax=plt.subplots(figsize=(9.4,5.6))
-    fig.suptitle("Less competent children can improve collective accuracy",
+    fig.suptitle(title,
                  x=.05,y=.96,ha="left",fontsize=14.3,fontweight="semibold")
+    def percentage(value):
+        return f"{value*100:.4f}".rstrip("0").rstrip(".")+"%"
+    child_mean = float(sub.loc["size_only","child_target_mean_accuracy"])
     fig.text(.05,.90,
-             f"Adults average {args.size_study_mean:.1%} correct; children average {args.size_study_child_mean:.1%} correct.",
+             f"Adults average {percentage(args.size_study_mean)} correct; children average {percentage(child_mean)} correct.",
              fontsize=10,color="#444444")
     positions=np.arange(len(labels))[::-1]
     base=values[0]
     ax.axvline(base,color="#999999",lw=1.1,ls="--",zorder=1)
-    axis_left=min(lo)-1.0
-    axis_right=max(hi)+1.15
-    ax.set_xlim(max(0,axis_left),min(100,axis_right))
+    ax.set_xlim(*xlim)
     for i,y in enumerate(positions):
         ax.hlines(y,min(base,values[i]),max(base,values[i]),color=colors[i],lw=3,alpha=.8)
         ax.errorbar(values[i],y,xerr=[[values[i]-lo[i]],[hi[i]-values[i]]],fmt="o",
                     color=colors[i],markersize=7,capsize=3,zorder=3)
-        ax.annotate(f"{values[i]:.2f}%",(values[i],y),xytext=(9,0),
-                    textcoords="offset points",va="center",ha="left",
+        offset = -13 if values[i] < base else 13
+        ax.annotate(f"{values[i]:.2f}%",(values[i],y),xytext=(offset,0),
+                    textcoords="offset points",va="center",ha="right" if offset < 0 else "left",
                     fontsize=10,weight="semibold",color=colors[i])
     ax.set_yticks(positions,[f"{name}\n{description}" for name,description in zip(names,descriptions)])
     ax.tick_params(axis="y",length=0,pad=10)
@@ -401,17 +399,14 @@ def plot_lower_competence(df, args):
     ax.set_xlabel("Correct majority decisions (%)")
     ax.grid(axis="x",alpha=.18)
     ax.spines[["top","right","left"]].set_visible(False)
-    fig.subplots_adjust(left=.33,right=.97,top=.80,bottom=.245)
-    fig.text(.05,.153,
-             "Size alone: identical question-specific bias shocks. Diversity: independent group shocks.",
+    fig.subplots_adjust(left=.33,right=.97,top=.80,bottom=.205)
+    fig.text(.05,.075,
+             "Size alone: shared question-specific biases. Diversity: independent group biases.",
              fontsize=8.7,color="#444444")
-    fig.text(.05,.108,
-             f"Question-specific bias SD: {args.size_study_bias_sd*100:.1f} pp; "
-             f"{args.size_study_replications:,} batches of {args.questions} questions.",
+    fig.text(.05,.035,
+             f"{args.size_study_replications*args.questions:,} simulated decisions; 95% Monte Carlo intervals.",
              fontsize=8.7,color="#444444")
-    fig.text(.05,.063,"Error bars quantify Monte Carlo uncertainty only. Hypothetical accuracy, not empirical voter estimates.",
-             fontsize=8.7,color="#444444")
-    fig.savefig(ROOT/"figures"/"epistemic_lower_competence.png",dpi=200)
+    fig.savefig(ROOT/"figures"/filename,dpi=200)
     plt.close(fig)
 
 
@@ -450,7 +445,14 @@ def run_lower_competence_study(args):
              "half_adult_edge":json.loads(half.to_json(orient="records"))}
     (ROOT/"data"/"epistemic_lower_competence_summary.json").write_text(
         json.dumps(summary,indent=2,allow_nan=False)+"\n")
-    plot_lower_competence(main,args)
+    # Use the same axis range so the two figures can be compared directly.
+    plotted = pd.concat([main,half]).query("scenario != 'fixed_shared_children'")
+    xlim = (max(0,100*plotted.mc_95_low.min()-1.0),
+            min(100,100*plotted.mc_95_high.max()+1.15))
+    plot_lower_competence(main,args,"epistemic_lower_competence.png",
+                          "Less competent children can improve collective accuracy",xlim)
+    plot_lower_competence(half,args,"epistemic_half_adult_edge.png",
+                          "Size and diversity together can offset lower competence",xlim)
     print("\nLower-competence study:")
     print(pd.concat([main,half],ignore_index=True)[
         ["comparison_type","scenario","adult_voters","child_voters",
