@@ -121,7 +121,8 @@ def main():
     domain=np.array([x.min(),x.max()])
     ax.plot(domain,np.polyval(line,domain),color='#7c374f',lw=1.6,ls='--',label=f'Linear fit (r = {result["pearson_r"]:.2f})')
     highlights={'FIN':('Finland',(0,25)),'MDG':('Madagascar',(7,-13)),
-                'USA':('United States',(18,13)),'AUT':('Austria',(-52,13)), 'NER':('Niger',(6,-15))}
+                'USA':('United States',(18,13)),'AUT':('Austria',(-52,13)),
+                'NER':('Niger',(6,-15)), 'VUT':('Vanuatu',(9,12))}
     for code,(label,offset) in highlights.items():
         sel=df[df.iso3==code]
         if len(sel):
