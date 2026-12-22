@@ -23,18 +23,6 @@ rights. This release uses the archived CIA World Factbook for voting ages.
 The analysis was tested with Python 3.12. After cloning or downloading the
 repository, open a terminal in its root directory.
 
-On Windows (PowerShell):
-
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python scripts/01_collect_data.py
-.venv\Scripts\python scripts/02_scatterplot.py
-.venv\Scripts\python scripts/03_epistemic_democracy.py
-.venv\Scripts\python scripts/04_random_voting.py
-```
-
-On macOS/Linux:
 
 ```bash
 python3.12 -m venv .venv
@@ -42,22 +30,34 @@ python3.12 -m venv .venv
 .venv/bin/python scripts/01_collect_data.py
 .venv/bin/python scripts/02_scatterplot.py
 .venv/bin/python scripts/03_epistemic_democracy.py
-.venv/bin/python scripts/04_random_voting.py
+.venv/bin/python scripts/05_epistemic_diversity.py
 ```
 
 Script 01 downloads about 85 MB of upstream archives into cache/, verifies
 all three archives against the committed data/source_manifest.json, and
 generates the source extracts in data/. The reference manifest records
-the original source URLs, file sizes, SHA-256 hashes and Factbook snapshot;
-it is never overwritten during collection. A successful run writes its
-own provenance record to cache/source_manifest_run.json. Valid cached
-downloads are reused; --refresh re-downloads and verifies the archives.
+the original source URLs, file sizes, SHA-256 hashes and Factbook snapshot.
+A successful run writes its own provenance record to cache/source_manifest_run.json.
+--refresh re-downloads and verifies the archives.
 A hash or size mismatch stops collection before any new source extracts
 are written. A changed Factbook archive commit or changed reviewed
 suffrage text also fails closed rather than recycling an old interpretation.
 
-After script 01 completes, scripts 02–04 can run without internet access.
+After script 01 completes, scripts 02–05 can run.
 They generate the analysis CSVs, summary JSON and three plots locally.
+
+## Epistemic Democracy Simulator
+
+```bash
+#Vary child competence in the size-and-diversity model
+.venv/bin/python scripts/05_epistemic_diversity.py --size-study-child-mean 0.5025
+
+# Run only the size-and-diversity experiments
+.venv/bin/python scripts/05_epistemic_diversity.py --size-study-only
+
+# View all configurable parameters
+.venv/bin/python scripts/05_epistemic_diversity.py --help
+```
 
 ## Scatterplot methodology
 
@@ -86,9 +86,9 @@ They generate the analysis CSVs, summary JSON and three plots locally.
   Herzegovina and Serbia the Factbook lists age 16 for employed voters, but
   official national election documents specify 18. Optional voting at 16 in
   Argentina, Brazil, and Ecuador is correctly counted.
-- Underage marriage exceptions in Hungary, Indonesia and Dominican Republic
-  and the rule allowing Greek voters to turn 17 later in the election year
-  are not modeled. Most unambiguous entries have not been independently
+- Underage marriage exceptions in Hungary, Indonesia and Dominican Republic, 
+  the rule allowing Greek voters to turn 17 later in the election year, and other possible
+  voting age exemptions are not modeled. Most unambiguous entries have not been independently
   checked against every national law. This is a descriptive proxy, not a
   definitive legal census.
 - Sum UN PopTotal (thousands of residents) at ages below the ordinary voting
@@ -106,18 +106,3 @@ They generate the analysis CSVs, summary JSON and three plots locally.
   association is largely related to population age structure rather than
   variation in voting thresholds. None of this establishes causality.
 - The plot and adapted dataset carry CC BY-SA 4.0; see DATA_LICENSES.md.
-
-## Explore the simulations
-
-```powershell
-.venv\Scripts\python scripts/03_epistemic_democracy.py --adults 101 --adult-competence .55 --max-children 40 --child-competence .45 .5 .52 .55 .6
-.venv\Scripts\python scripts/04_random_voting.py --adult-votes 1000000 --adult-turnout .60 --child-population-share .20 --child-turnouts .05 .25 .50 1
-```
-
-Use --help to see options. Both use exact binomial distributions with seeded
-200,000-trial Monte Carlo checks. Competence, child share, and turnout are
-illustrative, not measured. Model 1 assumes a hypothetically objectively
-correct choice and conditional independence; added less-competent voters can
-reduce accuracy. Model 2 holds the adult vote fixed and models independent
-random child ballots. It is not an unconditional estimate of real election
-reversals; a reversal is not necessarily harmful. Ties are settled randomly.
